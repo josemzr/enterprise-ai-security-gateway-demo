@@ -1,0 +1,10 @@
+let AlertMinimumRequests = 3;
+ApiManagementGatewayLogs
+| where TimeGenerated > ago(10m)
+| where ApiId in ("hf-chat", "foundry-chat")
+| where ResponseCode == 403
+| where LastErrorReason == "ContentSafetyPolicyViolated"
+| summarize Attempts = count(), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated), CorrelationIds = strcat_array(make_set(CorrelationId, 20), ","), LastErrorSources = strcat_array(make_set(LastErrorSource, 5), ","), LastErrorMessage = any(LastErrorMessage), Url = any(Url), AzureResourceId = any(_ResourceId) by ApiId, OperationId, CallerIpAddress
+| where Attempts >= AlertMinimumRequests
+| extend TimeGenerated = LastSeen, ResponseCode = 403, LastErrorReason = "ContentSafetyPolicyViolated", CorrelationId = tostring(split(CorrelationIds, ",")[0])
+| project TimeGenerated, FirstSeen, LastSeen, Attempts, ApiId, OperationId, ResponseCode, CallerIpAddress, Url, CorrelationId, CorrelationIds, LastErrorSources, LastErrorReason, LastErrorMessage, AzureResourceId

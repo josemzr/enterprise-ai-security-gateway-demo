@@ -1,0 +1,14 @@
+{
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a concise and helpful assistant."
+    },
+    {
+      "role": "user",
+      "content": "Explain in one sentence what Azure API Management does."
+    }
+  ],
+  "max_completion_tokens": 80,
+  "temperature": 0.2
+}

@@ -1,0 +1,13 @@
+$schema: https://azuremlschemas.azureedge.net/latest/model.schema.json
+name: smollm2-360m-instruct
+version: 2
+type: custom_model
+path: ./model
+description: HuggingFaceTB SmolLM2 360M Instruct for the AI security gateway demo
+tags:
+  source: huggingface
+  task: text-generation
+  license: apache-2.0
+properties:
+  upstream_model_id: HuggingFaceTB/SmolLM2-360M-Instruct
+  upstream_revision: a10cc1512eabd3dde888204e902eca88bddb4951

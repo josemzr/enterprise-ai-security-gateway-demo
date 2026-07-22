@@ -1,0 +1,5 @@
+ApiManagementGatewayLogs
+| where TimeGenerated > ago(1h)
+| where ApiId in ("hf-chat", "foundry-chat")
+| summarize Requests = count(), AverageDurationMs = avg(TotalTime) by ApiId, ResponseCode
+| order by ApiId asc, ResponseCode asc

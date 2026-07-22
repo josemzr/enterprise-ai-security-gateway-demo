@@ -1,0 +1,9 @@
+.venv/
+aml/model/
+__pycache__/
+*.pyc
+.DS_Store
+.env
+local.settings.json
+*.rendered.yml
+*.rendered.xml

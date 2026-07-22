@@ -1,0 +1,17 @@
+$schema: https://azuremlschemas.azureedge.net/latest/managedOnlineDeployment.schema.json
+name: blue
+endpoint_name: replace-at-deploy-time
+model: azureml:smollm2-360m-instruct:2
+environment:
+  image: mcr.microsoft.com/azureml/openmpi4.1.0-ubuntu22.04:latest
+  conda_file: ./conda.yml
+code_configuration:
+  code: ./src
+  scoring_script: score.py
+instance_type: replace-at-deploy-time
+instance_count: 1
+request_settings:
+  request_timeout_ms: 60000
+tags:
+  scenario: defender-content-safety-demo
+  model-source: huggingface

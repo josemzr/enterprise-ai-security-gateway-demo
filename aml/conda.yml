@@ -1,0 +1,13 @@
+name: smollm2-cpu-inference
+channels:
+  - pytorch
+  - conda-forge
+dependencies:
+  - python=3.10
+  - pip
+  - pytorch=2.5.1
+  - cpuonly
+  - pip:
+      - azureml-inference-server-http==1.4.0
+      - safetensors==0.5.2
+      - transformers==4.48.3

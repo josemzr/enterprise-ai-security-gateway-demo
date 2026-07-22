@@ -1,0 +1,66 @@
+<policies>
+  <inbound>
+    <base />
+    <authentication-managed-identity resource="https://cognitiveservices.azure.com" />
+    <llm-content-safety backend-id="content-safety-backend" shield-prompt="true">
+      <categories output-type="EightSeverityLevels">
+        <category name="Hate" threshold="4" />
+        <category name="SelfHarm" threshold="4" />
+        <category name="Sexual" threshold="4" />
+        <category name="Violence" threshold="4" />
+      </categories>
+    </llm-content-safety>
+    <rewrite-uri template="/openai/deployments/__FOUNDRY_DEPLOYMENT__/chat/completions?api-version=2025-04-01-preview" copy-unmatched-params="false" />
+  </inbound>
+  <backend>
+    <base />
+  </backend>
+  <outbound>
+    <base />
+    <set-variable name="completion-text" value="@{
+      var body = context.Response.Body.As&lt;JObject&gt;(preserveContent: true);
+      return (string)body.SelectToken(&quot;choices[0].message.content&quot;) ?? string.Empty;
+    }" />
+    <send-request mode="new" response-variable-name="content-safety-output" timeout="10" ignore-error="false">
+      <set-url>https://__CONTENT_SAFETY_ACCOUNT__.cognitiveservices.azure.com/contentsafety/text:analyze?api-version=2024-09-01</set-url>
+      <set-method>POST</set-method>
+      <set-header name="Content-Type" exists-action="override">
+        <value>application/json</value>
+      </set-header>
+      <set-body>@{
+        return new JObject(
+          new JProperty(&quot;text&quot;, (string)context.Variables[&quot;completion-text&quot;]),
+          new JProperty(&quot;categories&quot;, new JArray(&quot;Hate&quot;, &quot;SelfHarm&quot;, &quot;Sexual&quot;, &quot;Violence&quot;)),
+          new JProperty(&quot;outputType&quot;, &quot;EightSeverityLevels&quot;)
+        ).ToString();
+      }</set-body>
+      <authentication-managed-identity resource="https://cognitiveservices.azure.com" />
+    </send-request>
+    <choose>
+      <when condition="@{
+        var safetyResponse = (IResponse)context.Variables[&quot;content-safety-output&quot;];
+        if (safetyResponse.StatusCode != 200) {
+          return true;
+        }
+        var safetyBody = safetyResponse.Body.As&lt;JObject&gt;();
+        foreach (var item in (JArray)safetyBody[&quot;categoriesAnalysis&quot;]) {
+          if ((int)item[&quot;severity&quot;] &gt;= 4) {
+            return true;
+          }
+        }
+        return false;
+      }">
+        <return-response>
+          <set-status code="403" reason="Forbidden" />
+          <set-header name="Content-Type" exists-action="override">
+            <value>application/json</value>
+          </set-header>
+          <set-body>{"statusCode":403,"message":"Response failed content safety check."}</set-body>
+        </return-response>
+      </when>
+    </choose>
+  </outbound>
+  <on-error>
+    <base />
+  </on-error>
+</policies>

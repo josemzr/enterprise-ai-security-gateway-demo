@@ -1,0 +1,8 @@
+$schema: https://azuremlschemas.azureedge.net/latest/managedOnlineEndpoint.schema.json
+name: replace-at-deploy-time
+description: AI security demo - Hugging Face generative model on Azure ML managed online endpoint
+auth_mode: aad_token
+tags:
+  scenario: defender-content-safety-demo
+  model-source: huggingface
+  workload: azureml-classic

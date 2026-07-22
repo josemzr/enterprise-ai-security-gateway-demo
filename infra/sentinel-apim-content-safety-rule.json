@@ -1,0 +1,72 @@
+{
+  "kind": "Scheduled",
+  "properties": {
+    "displayName": "Repeated APIM AI gateway content safety violations",
+    "description": "Detects at least three requests blocked by the APIM llm-content-safety policy from the same client and API in ten minutes.",
+    "enabled": true,
+    "query": "ApiManagementGatewayLogs\n| where TimeGenerated > ago(10m)\n| where ApiId in (\"hf-chat\", \"foundry-chat\")\n| where ResponseCode == 403\n| where LastErrorReason == \"ContentSafetyPolicyViolated\"\n| summarize Attempts = count(), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated), CorrelationIds = strcat_array(make_set(CorrelationId, 20), \",\"), LastErrorSources = strcat_array(make_set(LastErrorSource, 5), \",\"), LastErrorMessage = any(LastErrorMessage), Url = any(Url), AzureResourceId = any(_ResourceId) by ApiId, OperationId, CallerIpAddress\n| where Attempts >= 3\n| extend TimeGenerated = LastSeen, ResponseCode = 403, LastErrorReason = \"ContentSafetyPolicyViolated\", CorrelationId = tostring(split(CorrelationIds, \",\")[0])\n| project TimeGenerated, FirstSeen, LastSeen, Attempts, ApiId, OperationId, ResponseCode, CallerIpAddress, Url, CorrelationId, CorrelationIds, LastErrorSources, LastErrorReason, LastErrorMessage, AzureResourceId",
+    "queryFrequency": "PT10M",
+    "queryPeriod": "PT10M",
+    "severity": "Medium",
+    "triggerOperator": "GreaterThan",
+    "triggerThreshold": 0,
+    "suppressionDuration": "PT1H",
+    "suppressionEnabled": false,
+    "tactics": [
+      "PrivilegeEscalation",
+      "DefenseEvasion"
+    ],
+    "techniques": [],
+    "eventGroupingSettings": {
+      "aggregationKind": "AlertPerResult"
+    },
+    "incidentConfiguration": {
+      "createIncident": true,
+      "groupingConfiguration": {
+        "enabled": true,
+        "reopenClosedIncident": false,
+        "lookbackDuration": "PT1H",
+        "matchingMethod": "Selected",
+        "groupByEntities": [],
+        "groupByAlertDetails": [
+          "DisplayName"
+        ],
+        "groupByCustomDetails": [
+          "ApiId",
+          "CallerIpAddress"
+        ]
+      }
+    },
+    "entityMappings": [
+      {
+        "entityType": "IP",
+        "fieldMappings": [
+          {
+            "identifier": "Address",
+            "columnName": "CallerIpAddress"
+          }
+        ]
+      },
+      {
+        "entityType": "AzureResource",
+        "fieldMappings": [
+          {
+            "identifier": "ResourceId",
+            "columnName": "AzureResourceId"
+          }
+        ]
+      }
+    ],
+    "customDetails": {
+      "ApiId": "ApiId",
+      "OperationId": "OperationId",
+      "CorrelationId": "CorrelationId",
+      "CorrelationIds": "CorrelationIds",
+      "Attempts": "Attempts",
+      "FirstSeen": "FirstSeen",
+      "LastSeen": "LastSeen",
+      "CallerIpAddress": "CallerIpAddress",
+      "PolicyReason": "LastErrorReason"
+    }
+  }
+}

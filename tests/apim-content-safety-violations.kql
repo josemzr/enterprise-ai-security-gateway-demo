@@ -1,0 +1,17 @@
+ApiManagementGatewayLogs
+| where TimeGenerated > ago(10m)
+| where ApiId in ("hf-chat", "foundry-chat")
+| where ResponseCode == 403
+| where LastErrorReason == "ContentSafetyPolicyViolated"
+| project
+    TimeGenerated,
+    ApiId,
+    OperationId,
+    ResponseCode,
+    CallerIpAddress,
+    Url,
+    CorrelationId,
+    LastErrorSource,
+    LastErrorReason,
+    LastErrorMessage,
+    AzureResourceId = _ResourceId

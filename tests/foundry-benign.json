@@ -1,0 +1,13 @@
+{
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a concise assistant for an enterprise security demonstration."
+    },
+    {
+      "role": "user",
+      "content": "Explain in one sentence what Microsoft Defender for Cloud does."
+    }
+  ],
+  "max_completion_tokens": 80
+}
