@@ -360,6 +360,9 @@ scripts/cleanup-demo.sh
 El script conserva APIM, Foundry, Content Safety, Sentinel y los workspaces. Para eliminar todo el laboratorio, borrar el resource group configurado en `.env` después de revisar que no contiene recursos compartidos:
 
 ```bash
+set -a
+source .env
+set +a
 az group delete --name "$AZURE_RESOURCE_GROUP" --yes
 ```
 
